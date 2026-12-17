@@ -23,9 +23,11 @@ export const BIEN_BAT_BUOC: BienCanCo[] = [
     huongDan: "Tự có khi tạo cơ sở dữ liệu Neon ở mục Storage của Vercel.",
   },
   {
-    ten: "BLOB_READ_WRITE_TOKEN",
-    tenChapNhan: ["BLOB_READ_WRITE_TOKEN"],
-    huongDan: "Tự có khi tạo kho ảnh Blob ở mục Storage của Vercel.",
+    ten: "BLOB_STORE_ID",
+    // Kho Blob kiểu mới chỉ thêm BLOB_STORE_ID (đăng nhập bằng OIDC của Vercel);
+    // kho kiểu cũ thêm BLOB_READ_WRITE_TOKEN. Có một trong hai là đủ.
+    tenChapNhan: ["BLOB_STORE_ID", "BLOB_READ_WRITE_TOKEN"],
+    huongDan: "Tự có khi nối kho ảnh Blob với project (Storage → Connect Project).",
   },
 ];
 
