@@ -109,25 +109,6 @@ select {
   width: 100%;
 }
 
-/* Nút đăng nhập theo quy định "Sign in with Google" (bản sáng). */
-.nut-google {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  padding: 10px 24px;
-  border-radius: var(--bo-goc);
-  background: #ffffff;
-  color: #1f1f1f;
-  border: 1px solid #747775;
-  font: 500 16px/1.25 var(--font-google), Roboto, sans-serif;
-  cursor: pointer;
-}
-.nut-google:hover {
-  background: #f8f8f8;
-}
 
 /* ---------- Khung trang ---------- */
 .khung {
@@ -412,6 +393,42 @@ select {
   font-size: 15px;
   max-width: 36ch;
 }
+.dn-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.dn-nhan {
+  font-weight: 600;
+}
+.dn-o-nhap {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 2px solid var(--trang-nga);
+  border-radius: var(--bo-goc);
+  background: var(--trang-nga);
+  color: var(--chu);
+  font-size: 18px;
+}
+.dn-o-nhap[aria-invalid="true"] {
+  border-color: var(--loi);
+}
+.dn-nut {
+  min-height: 56px;
+  margin-top: 6px;
+}
+.dn-nut:disabled {
+  opacity: 0.8;
+}
+.ds-bien-mo-ta {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--chu-phu);
+  max-width: 40ch;
+}
 .thong-bao {
   margin: 0;
   padding: 12px 14px;
@@ -471,73 +488,6 @@ select {
   background: var(--nen-nhat);
   border: 1px solid var(--vien-nhat);
   font-size: 15px;
-}
-
-/* ---------- Kết nối kho ---------- */
-.kn-dau {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 48px;
-  padding-bottom: 28px;
-}
-.kn-dau p {
-  margin: 0;
-  max-width: 52ch;
-}
-.kn-than {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  padding-top: 12px;
-  padding-bottom: 40px;
-  max-width: 720px;
-  margin-left: 0;
-}
-.kn-muc {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 18px 0;
-  border-bottom: 2px solid var(--nen-nhat);
-}
-.kn-muc-hinh {
-  width: 56px;
-  flex: none;
-}
-.kn-muc-chu {
-  flex: 1;
-  min-width: 0;
-}
-.kn-muc-ten {
-  display: block;
-  font-weight: 600;
-}
-.kn-muc-mo-ta {
-  display: block;
-  font-size: 14px;
-  color: var(--chu-phu);
-}
-.kn-da-chon {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 48px;
-  font-weight: 600;
-  color: var(--nau-dam);
-}
-.kn-cuoi {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.kn-loi-muc {
-  display: block;
-  font-size: 14px;
-  color: var(--loi);
-  font-weight: 600;
 }
 
 /* ---------- Máy tính ---------- */
@@ -611,23 +561,6 @@ select {
     font-size: 28px;
   }
 
-  .kn-dau {
-    padding-top: 64px;
-    padding-bottom: 40px;
-  }
-  .kn-dau .tieu-de {
-    font-size: 48px;
-  }
-  .kn-cuoi {
-    margin-top: 16px;
-  }
-  .kn-cuoi .nut-chinh,
-  .kn-cuoi .nut-khoa {
-    width: auto;
-    align-self: flex-start;
-    padding-left: 32px;
-    padding-right: 32px;
-  }
 }
 
 /* Trang đăng nhập: hai cột trên màn hình rộng. */
@@ -673,12 +606,9 @@ select {
     margin-top: 12px;
     align-items: flex-start;
   }
-  .dn-hanh-dong form {
-    width: auto !important;
-  }
-  .dn-hanh-dong .nut-google {
-    width: auto;
-    padding: 10px 32px;
+  .dn-form {
+    width: 400px;
+    max-width: 100%;
   }
   .dn-hinh {
     flex: 1 1 480px;

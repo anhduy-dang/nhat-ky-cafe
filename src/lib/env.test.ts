@@ -1,19 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { BIEN_BAT_BUOC, bienConThieu } from "./env";
+import { bienConThieu, docMatKhau } from "./env";
+
+const ten = (env: Record<string, string>) => bienConThieu(env).map((b) => b.ten);
 
 describe("bienConThieu", () => {
-  it("liệt kê mọi biến khi chưa có gì", () => {
-    expect(bienConThieu({})).toEqual([...BIEN_BAT_BUOC]);
+  it("liệt kê đủ 3 biến khi chưa có gì", () => {
+    expect(ten({})).toEqual(["MAT_KHAU", "DATABASE_URL", "BLOB_READ_WRITE_TOKEN"]);
   });
 
-  it("coi biến để trống hoặc chỉ có khoảng trắng là thiếu", () => {
-    const env = Object.fromEntries(BIEN_BAT_BUOC.map((k) => [k, "x"]));
-    env.SHEET_ID = "   ";
-    env.AUTH_SECRET = "";
-    expect(bienConThieu(env)).toEqual(["AUTH_SECRET", "SHEET_ID"]);
+  it("chấp nhận POSTGRES_URL thay cho DATABASE_URL", () => {
+    expect(ten({ MAT_KHAU: "x", POSTGRES_URL: "postgres://", BLOB_READ_WRITE_TOKEN: "t" })).toEqual([]);
   });
 
-  it("không thiếu gì khi đủ biến", () => {
-    expect(bienConThieu(Object.fromEntries(BIEN_BAT_BUOC.map((k) => [k, "x"])))).toEqual([]);
+  it("coi biến chỉ có khoảng trắng là thiếu", () => {
+    expect(ten({ MAT_KHAU: "   ", DATABASE_URL: "postgres://", BLOB_READ_WRITE_TOKEN: "t" })).toEqual(["MAT_KHAU"]);
+  });
+});
+
+describe("docMatKhau", () => {
+  it("bỏ khoảng trắng thừa hai đầu", () => {
+    expect(docMatKhau({ MAT_KHAU: "  ly cafe sang  " })).toBe("ly cafe sang");
   });
 });

@@ -16,13 +16,13 @@ export default function ChuaCauHinhPage() {
       </div>
       <h1>Chưa cấu hình xong</h1>
       <p className="mo-ta">
-        Website còn thiếu {thieu.length} biến môi trường. Vào Vercel, mở Settings → Environment Variables, nhập các
-        biến dưới đây rồi bấm Redeploy.
+        Website còn thiếu {thieu.length} mục dưới đây. Làm xong trên Vercel thì vào Deployments và bấm Redeploy.
       </p>
       <ul className="ds-bien">
-        {thieu.map((ten) => (
-          <li key={ten}>
-            <code>{ten}</code>
+        {thieu.map((b) => (
+          <li key={b.ten}>
+            <code>{b.ten}</code>
+            <span className="ds-bien-mo-ta">{b.huongDan}</span>
           </li>
         ))}
       </ul>

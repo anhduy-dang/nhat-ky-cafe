@@ -1,25 +1,14 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
-import { LogoGoogle, Ke } from "@/components/BieuTuong";
+import { Ke } from "@/components/BieuTuong";
 import { HinhVe } from "@/components/HinhVe";
-import { canCauHinh } from "@/lib/quyen";
-import { dangNhapGoogle } from "../actions";
+import { canCauHinh, daDangNhap } from "@/lib/quyen";
+import { FormDangNhap } from "./FormDangNhap";
 
 export const dynamic = "force-dynamic";
 
-type Props = { searchParams: Promise<{ error?: string; "het-han"?: string }> };
-
-export default async function DangNhapPage({ searchParams }: Props) {
+export default async function DangNhapPage() {
   canCauHinh();
-  const sp = await searchParams;
-  const hetHan = sp["het-han"] === "1";
-  const session = await auth();
-  // Đã đăng nhập và phiên còn tốt: vào thẳng thư viện.
-  if (session?.user?.email && !session.loi && !hetHan) redirect("/");
-
-  let thongBao: string | null = null;
-  if (hetHan || session?.loi) thongBao = "Phiên đăng nhập đã hết hạn. Đăng nhập lại để tiếp tục.";
-  else if (sp.error) thongBao = "Đăng nhập chưa thành công. Thử lại nhé.";
+  if (await daDangNhap()) redirect("/");
 
   return (
     <main className="dn">
@@ -48,18 +37,8 @@ export default async function DangNhapPage({ searchParams }: Props) {
           <Ke mau="#DCCFAB" />
         </div>
         <div className="dn-trai dn-hanh-dong">
-          {thongBao ? (
-            <p className="thong-bao" role="alert">
-              {thongBao}
-            </p>
-          ) : null}
-          <form action={dangNhapGoogle} style={{ width: "100%" }}>
-            <button type="submit" className="nut-google">
-              <LogoGoogle />
-              Đăng nhập bằng Google
-            </button>
-          </form>
-          <p className="dn-ghi-chu">Đăng nhập bằng tài khoản Google có quyền vào folder ảnh và file Sheet của nhật ký.</p>
+          <FormDangNhap />
+          <p className="dn-ghi-chu">Nhật ký riêng tư, chỉ người biết mật khẩu vào được.</p>
         </div>
       </div>
     </main>
