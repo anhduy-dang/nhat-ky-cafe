@@ -65,6 +65,9 @@ export const LENH_TAO_BANG: string[] = [
     thu_tu integer NOT NULL DEFAULT 0
   )`,
   `CREATE INDEX IF NOT EXISTS thanh_phan_mon_id ON thanh_phan (mon_id)`,
+  `CREATE INDEX IF NOT EXISTS thanh_phan_nguyen_lieu_id ON thanh_phan (nguyen_lieu_id)`,
+  // BR-06: tên nguyên liệu không trùng trong cùng nhóm (không phân biệt hoa thường, khoảng trắng thừa).
+  `CREATE UNIQUE INDEX IF NOT EXISTS nguyen_lieu_nhom_ten ON nguyen_lieu (nhom, lower(regexp_replace(btrim(ten), '\\s+', ' ', 'g')))`,
   // Ghi lại lần nhập sai mật khẩu để tạm khoá khi bị dò mật khẩu.
   `CREATE TABLE IF NOT EXISTS lan_nhap_sai (
     khoa text NOT NULL,

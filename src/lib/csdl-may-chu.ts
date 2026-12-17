@@ -12,6 +12,10 @@ export function layCsdl(): Csdl {
     const sql = neon(docDiaChiCsdl());
     ketNoi = {
       query: async <T,>(text: string, params: unknown[] = []) => (await sql.query(text, params)) as T[],
+      giaoDich: async (lenh) => {
+        if (lenh.length === 0) return;
+        await sql.transaction(lenh.map((l) => sql.query(l.sql, l.thamSo ?? [])));
+      },
     };
   }
   return ketNoi;
