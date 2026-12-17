@@ -3,7 +3,6 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getToken } from "next-auth/jwt";
 import { auth } from "@/auth";
-import { laChuWebsite } from "./chu-website";
 import { bienConThieu, docBien } from "./env";
 import { LoiGoogle, taoGoogleApi } from "./google-api";
 import { lamMoiToken, tokenDaHetHan } from "./google-token";
@@ -28,7 +27,7 @@ async function docTokenGoogle() {
 }
 
 /**
- * Kiểm tra ở máy chủ: phải là chủ website mới đi tiếp.
+ * Kiểm tra ở máy chủ: phải đăng nhập Google và còn token dùng được mới đi tiếp.
  * Dùng cho mọi trang, route và server action có dữ liệu.
  */
 export async function layQuyenChu(): Promise<QuyenChu> {
@@ -36,11 +35,6 @@ export async function layQuyenChu(): Promise<QuyenChu> {
   const session = await auth();
   const email = session?.user?.email;
   if (!email) redirect("/dang-nhap");
-  // Phiên chỉ được tạo cho email đã xác minh (xem auth.ts). Ở đây kiểm tra lại OWNER_EMAIL
-  // phòng khi biến môi trường đã đổi sau lúc đăng nhập.
-  if (!laChuWebsite(email, true, docBien("OWNER_EMAIL"))) {
-    redirect(`/tu-choi?email=${encodeURIComponent(email)}`);
-  }
   if (session.loi === "het-han") redirect("/dang-nhap?het-han=1");
 
   const token = await docTokenGoogle();

@@ -3,7 +3,7 @@ import { auth } from "@/auth";
 import { bienConThieu } from "@/lib/env";
 
 // Proxy chỉ giữ cho phiên đăng nhập luôn mới (tự làm mới token Google và ghi lại cookie).
-// Việc kiểm tra quyền chủ website nằm ở từng trang, route và server action.
+// Việc kiểm tra đăng nhập nằm ở từng trang, route và server action.
 type ProxyAuth = (req: NextRequest, ev: NextFetchEvent) => Promise<Response | undefined>;
 
 export async function proxy(req: NextRequest, ev: NextFetchEvent) {

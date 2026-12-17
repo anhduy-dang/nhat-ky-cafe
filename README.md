@@ -3,7 +3,7 @@
 Website ghi lại món cafe đã pha, đã uống và nguyên liệu. Bắt đầu từ `CLAUDE.md` và `docs/`.
 
 ## Giai đoạn 1 đã có
-- Đăng nhập bằng Google, chỉ tài khoản `OWNER_EMAIL` vào được.
+- Đăng nhập bằng Google. Tài khoản Google nào cũng đăng nhập được, nhưng chỉ tài khoản có quyền trên folder ảnh và file Sheet mới mở được dữ liệu.
 - Màn hình chọn folder ảnh và file Google Sheet. Website tự tạo 3 trang tính `Mon`, `ThanhPhan`, `NguyenLieu`.
 - Thư viện ở trạng thái chưa có món. Nguyên liệu, Thêm món, Thống kê, Cài đặt hiện "Sắp có".
 
@@ -25,18 +25,17 @@ Vào https://console.cloud.google.com, chọn hoặc tạo một project.
    - API restrictions: chỉ chọn **Google Picker API**.
 7. Trang chủ project (**Cloud overview → Dashboard**): chép **Project number** (một dãy số).
 
-Folder ảnh và file Sheet phải nằm trong Google Drive của chính tài khoản chủ website.
+Folder ảnh và file Sheet phải nằm trong Google Drive của tài khoản bạn dùng để đăng nhập.
 
 ### 2. Vercel
 1. **Add New → Project**, chọn repo `nhat-ky-cafe`, bấm **Deploy**. Lần đầu website sẽ hiện "Chưa cấu hình xong": đó là đúng.
-2. **Settings → Environment Variables**, nhập từng biến (đừng dán khoá bí mật vào chat hay vào code):
+2. **Settings → Environment Variables**, nhập 7 biến (đừng dán khoá bí mật vào chat hay vào code):
 
 | Tên | Lấy ở đâu |
 | --- | --- |
 | `AUTH_SECRET` | Một chuỗi ngẫu nhiên dài từ 32 ký tự. Có thể tạo ở https://generate-secret.vercel.app/32 |
 | `AUTH_GOOGLE_ID` | Client ID ở bước 1.5 |
 | `AUTH_GOOGLE_SECRET` | Client secret ở bước 1.5 |
-| `OWNER_EMAIL` | Email Google của bạn |
 | `NEXT_PUBLIC_GOOGLE_API_KEY` | API key ở bước 1.6 |
 | `NEXT_PUBLIC_GOOGLE_PROJECT_NUMBER` | Project number ở bước 1.7 |
 | `DRIVE_FOLDER_ID` | `1-4BrOPBq-_hviLYEnG2VjYBFYxbdZXPN` |
@@ -53,7 +52,7 @@ Chạy thử ở máy: chép `.env.example` thành `.env.local`, điền giá tr
 
 Cấu trúc chính:
 - `src/auth.ts`: đăng nhập Google (Auth.js), làm mới token.
-- `src/lib/quyen.ts`: kiểm tra chủ website ở máy chủ, dùng ở mọi trang và server action.
+- `src/lib/quyen.ts`: kiểm tra đăng nhập ở máy chủ, dùng ở mọi trang và server action.
 - `src/lib/trang-tinh.ts`: tên trang tính, tên cột, tạo phần còn thiếu.
 - `src/lib/kho.ts`: kiểm tra folder ảnh và file Sheet, kiểm chứng ghi ảnh.
 - `src/app/ket-noi/`: màn hình chọn nơi lưu (Google Picker).

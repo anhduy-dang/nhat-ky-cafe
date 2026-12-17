@@ -8,7 +8,7 @@ Website cá nhân để ghi lại mọi món cafe đã pha và đã uống, kèm
 
 | Mục | Nội dung |
 | --- | --- |
-| Mã tài liệu | BRD-CAFE-NHATKY-v0.3 |
+| Mã tài liệu | BRD-CAFE-NHATKY-v0.4 |
 | Dự án | Website Nhật ký Cafe (phục vụ sở thích cá nhân) |
 | Người viết, người duyệt | Chủ website |
 | Người dựng mockup | Claude |
@@ -19,6 +19,7 @@ Website cá nhân để ghi lại mọi món cafe đã pha và đã uống, kèm
 | v0.1 | 17/12/2026 | Claude soạn nháp | Bản đầu tiên, dựng từ ý tưởng của chủ website. Chỗ ghi \[GIẢ ĐỊNH\] cần chủ website xác nhận. |
 | v0.2 | 17/12/2026 | Claude cập nhật | Chốt Q-01, Q-02, Q-03; thêm Q-09; gắn mockup vào mục 14.1. |
 | v0.3 | 17/12/2026 | Claude cập nhật | Chốt Q-08, Q-09; thêm FR-13, BR-09, UAT-09, màn hình M0 và cấu trúc file Sheet ở mục 7.6. |
+| v0.4 | 17/12/2026 | Claude cập nhật theo yêu cầu chủ website | FR-09: bỏ kiểm tra email chủ website (`OWNER_EMAIL`) và màn hình từ chối. Vẫn bắt đăng nhập Google; dữ liệu chỉ mở được với tài khoản có quyền trên folder ảnh và file Sheet. |
 
 ## 1. Tổng quan
 
@@ -185,14 +186,15 @@ Hệ thống phải cho phép sửa mọi trường của món, xoá món vào t
 - AC1: Given món đã xoá 5 ngày trước, When bấm Khôi phục, Then món trở lại thư viện với đủ ảnh và thành phần.
 - AC2: Given bấm Xoá, When chọn Huỷ ở hộp xác nhận, Then món giữ nguyên.
 
-### FR-09: Chỉ chủ website truy cập được
+### FR-09: Phải đăng nhập Google mới truy cập được
 
 **Must** · BO-01 · Màn hình M0
 
-Hệ thống phải chặn mọi người ngoài chủ website xem và sửa dữ liệu. *Là chủ website, tôi muốn giữ nhật ký riêng tư, để ghi thoải mái.*
+Hệ thống phải bắt đăng nhập bằng tài khoản Google trước khi xem và sửa dữ liệu. Từ v0.4, tài khoản Google nào cũng đăng nhập được; dữ liệu chỉ mở được với tài khoản có quyền trên folder ảnh và file Sheet. *Là chủ website, tôi muốn vào nhanh mà nhật ký vẫn nằm an toàn trong Drive của mình.*
 
-- AC1: Given đã đăng nhập đúng tài khoản chủ, When mở website, Then vào thẳng thư viện.
-- AC2: Given chưa đăng nhập hoặc đăng nhập bằng tài khoản Google khác, When mở link một món, Then không thấy nội dung nào của món.
+- AC1: Given đã đăng nhập tài khoản có quyền trên folder ảnh và file Sheet, When mở website, Then vào thẳng thư viện.
+- AC2: Given chưa đăng nhập, When mở link một món, Then không thấy nội dung nào của món.
+- AC3: Given đăng nhập bằng tài khoản Google không có quyền trên folder ảnh và file Sheet, When mở website, Then chỉ thấy màn hình chọn nơi lưu, không thấy nội dung món nào.
 
 ### FR-10: Pha lại từ món cũ
 
