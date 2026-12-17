@@ -1,26 +1,56 @@
-// Các biến môi trường website cần. Chỉ đọc ở máy chủ.
-export const BIEN_BAT_BUOC = [
-  "AUTH_SECRET",
-  "AUTH_GOOGLE_ID",
-  "AUTH_GOOGLE_SECRET",
-  "NEXT_PUBLIC_GOOGLE_API_KEY",
-  "NEXT_PUBLIC_GOOGLE_PROJECT_NUMBER",
-  "DRIVE_FOLDER_ID",
-  "SHEET_ID",
-] as const;
-
-export type TenBien = (typeof BIEN_BAT_BUOC)[number];
+// Biến môi trường website cần. Chỉ đọc ở máy chủ.
 
 type NguonBien = Record<string, string | undefined>;
 
-/** Trả về tên các biến còn thiếu hoặc để trống. */
-export function bienConThieu(env: NguonBien = process.env): TenBien[] {
-  return BIEN_BAT_BUOC.filter((ten) => !env[ten]?.trim());
+export type BienCanCo = {
+  /** Tên hiển thị cho chủ website. */
+  ten: string;
+  /** Các tên biến được chấp nhận; có một trong số đó là đủ. */
+  tenChapNhan: string[];
+  /** Hướng dẫn ngắn khi thiếu. */
+  huongDan: string;
+};
+
+export const BIEN_BAT_BUOC: BienCanCo[] = [
+  {
+    ten: "MAT_KHAU",
+    tenChapNhan: ["MAT_KHAU"],
+    huongDan: "Mật khẩu vào nhật ký. Bạn tự đặt, nên dài từ 12 ký tự.",
+  },
+  {
+    ten: "DATABASE_URL",
+    tenChapNhan: ["DATABASE_URL", "POSTGRES_URL"],
+    huongDan: "Tự có khi tạo cơ sở dữ liệu Neon ở mục Storage của Vercel.",
+  },
+  {
+    ten: "BLOB_READ_WRITE_TOKEN",
+    tenChapNhan: ["BLOB_READ_WRITE_TOKEN"],
+    huongDan: "Tự có khi tạo kho ảnh Blob ở mục Storage của Vercel.",
+  },
+];
+
+function doc(env: NguonBien, cacTen: string[]): string | undefined {
+  for (const t of cacTen) {
+    const v = env[t]?.trim();
+    if (v) return v;
+  }
+  return undefined;
 }
 
-/** Đọc một biến đã chắc chắn có. Gọi sau khi đã kiểm tra bienConThieu(). */
-export function docBien(ten: TenBien, env: NguonBien = process.env): string {
-  const giaTri = env[ten]?.trim();
-  if (!giaTri) throw new Error(`Thiếu biến môi trường ${ten}`);
-  return giaTri;
+/** Các biến còn thiếu hoặc để trống. */
+export function bienConThieu(env: NguonBien = process.env): BienCanCo[] {
+  return BIEN_BAT_BUOC.filter((b) => !doc(env, b.tenChapNhan));
+}
+
+export function docMatKhau(env: NguonBien = process.env): string {
+  const v = env.MAT_KHAU;
+  if (!v?.trim()) throw new Error("Thiếu biến môi trường MAT_KHAU");
+  // Giữ nguyên mật khẩu, chỉ bỏ khoảng trắng thừa hai đầu do dán nhầm.
+  return v.trim();
+}
+
+export function docDiaChiCsdl(env: NguonBien = process.env): string {
+  const v = doc(env, ["DATABASE_URL", "POSTGRES_URL"]);
+  if (!v) throw new Error("Thiếu biến môi trường DATABASE_URL");
+  return v;
 }

@@ -2,58 +2,40 @@
 
 Website ghi lại món cafe đã pha, đã uống và nguyên liệu. Bắt đầu từ `CLAUDE.md` và `docs/`.
 
-## Giai đoạn 1 đã có
-- Đăng nhập bằng Google. Tài khoản Google nào cũng đăng nhập được, nhưng chỉ tài khoản có quyền trên folder ảnh và file Sheet mới mở được dữ liệu.
-- Màn hình chọn folder ảnh và file Google Sheet. Website tự tạo 3 trang tính `Mon`, `ThanhPhan`, `NguyenLieu`.
-- Thư viện ở trạng thái chưa có món. Nguyên liệu, Thêm món, Thống kê, Cài đặt hiện "Sắp có".
+## Đã có
+- Đăng nhập bằng **một mật khẩu**. Nhập sai 5 lần thì tạm khoá 15 phút.
+- Dữ liệu lưu trên Vercel: cơ sở dữ liệu **Neon** (món, nguyên liệu) và kho ảnh **Vercel Blob**. Website tự tạo các bảng khi mở lần đầu.
+- Thư viện ở trạng thái chưa có món. Nguyên liệu, Thêm món, Thống kê hiện "Sắp có". Cài đặt có nút Đăng xuất.
 
-## Cài đặt lần đầu
+## Cài đặt trên Vercel (khoảng 5 phút, miễn phí)
+1. Mở project trên Vercel → thẻ **Storage**.
+2. Bấm **Create Database** → chọn **Neon** (Serverless Postgres) → gói **Free** → đặt tên tuỳ ý → **Create**. Ở bước nối với project, chọn project `nhat-ky-cafe`, đánh dấu cả Production và Preview → **Connect**. Vercel tự thêm biến `DATABASE_URL`.
+3. Quay lại **Storage** → **Create** → chọn **Blob** → đặt tên tuỳ ý. Nếu được hỏi chế độ truy cập, chọn **Private**. Nối với project `nhat-ky-cafe` như trên. Vercel tự thêm biến `BLOB_READ_WRITE_TOKEN`.
+4. **Settings → Environment Variables** → thêm biến:
+   - Key: `MAT_KHAU`
+   - Value: mật khẩu bạn muốn dùng, nên dài từ 12 ký tự, ví dụ một câu ngắn bạn dễ nhớ.
+   - Bật nút khoá 🔒 (Sensitive) → **Save**.
+5. **Deployments** → bấm `⋯` ở bản mới nhất → **Redeploy**.
 
-### 1. Google Cloud (làm một lần)
-Vào https://console.cloud.google.com, chọn hoặc tạo một project.
+Mở website: thấy ô mật khẩu là xong. Nếu thấy "Chưa cấu hình xong", trang đó ghi rõ còn thiếu mục nào.
 
-1. **APIs & Services → Library**: bật **Google Drive API**, **Google Sheets API**, **Google Picker API**.
-2. **Google Auth Platform → Branding**: đặt tên ứng dụng "Nhật ký cafe", email hỗ trợ là email của bạn.
-3. **Audience**: chọn **External**, rồi bấm **Publish app** để chuyển sang **In production**. Nếu để ở **Testing**, Google bắt đăng nhập lại sau mỗi 7 ngày. Vì website chỉ xin quyền `drive.file` (quyền không nhạy cảm), Google không đòi xét duyệt.
-4. **Data Access → Add or remove scopes**: thêm `.../auth/drive.file`.
-5. **Clients → Create client** → loại **Web application**:
-   - Authorized JavaScript origins: `https://<tên-website>.vercel.app`
-   - Authorized redirect URIs: `https://<tên-website>.vercel.app/api/auth/callback/google`
-   - Lưu lại **Client ID** và **Client secret**.
-6. **Credentials → Create credentials → API key**. Bấm vào key vừa tạo:
-   - Application restrictions: **Websites**, thêm `https://<tên-website>.vercel.app/*`.
-   - API restrictions: chỉ chọn **Google Picker API**.
-7. Trang chủ project (**Cloud overview → Dashboard**): chép **Project number** (một dãy số).
+Không cần Google Cloud. Có thể xoá các biến cũ: `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `OWNER_EMAIL`, `NEXT_PUBLIC_GOOGLE_API_KEY`, `NEXT_PUBLIC_GOOGLE_PROJECT_NUMBER`, `DRIVE_FOLDER_ID`, `SHEET_ID`.
 
-Folder ảnh và file Sheet phải nằm trong Google Drive của tài khoản bạn dùng để đăng nhập.
-
-### 2. Vercel
-1. **Add New → Project**, chọn repo `nhat-ky-cafe`, bấm **Deploy**. Lần đầu website sẽ hiện "Chưa cấu hình xong": đó là đúng.
-2. **Settings → Environment Variables**, nhập 7 biến (đừng dán khoá bí mật vào chat hay vào code):
-
-| Tên | Lấy ở đâu |
-| --- | --- |
-| `AUTH_SECRET` | Một chuỗi ngẫu nhiên dài từ 32 ký tự. Có thể tạo ở https://generate-secret.vercel.app/32 |
-| `AUTH_GOOGLE_ID` | Client ID ở bước 1.5 |
-| `AUTH_GOOGLE_SECRET` | Client secret ở bước 1.5 |
-| `NEXT_PUBLIC_GOOGLE_API_KEY` | API key ở bước 1.6 |
-| `NEXT_PUBLIC_GOOGLE_PROJECT_NUMBER` | Project number ở bước 1.7 |
-| `DRIVE_FOLDER_ID` | `1-4BrOPBq-_hviLYEnG2VjYBFYxbdZXPN` |
-| `SHEET_ID` | `1-J7Fsv_45ORTV8aRGsBHzRbiYW4bnlCFqi_WdLca4aE` |
-
-3. **Deployments** → bấm `⋯` ở bản mới nhất → **Redeploy**. Các biến bắt đầu bằng `NEXT_PUBLIC_` chỉ có hiệu lực sau khi deploy lại.
+**Đổi mật khẩu:** sửa `MAT_KHAU` rồi Redeploy. Mọi thiết bị đang đăng nhập sẽ phải nhập mật khẩu mới.
 
 ## Dành cho người viết code
 ```bash
 npm install
 npm run lint && npm run typecheck && npm test && npm run build
 ```
-Chạy thử ở máy: chép `.env.example` thành `.env.local`, điền giá trị, thêm `http://localhost:3000` và `http://localhost:3000/api/auth/callback/google` vào OAuth client, rồi `npm run dev`.
+Test cơ sở dữ liệu chạy trên Postgres trong bộ nhớ (PGlite), không cần mạng.
+
+Chạy thử ở máy: chép `.env.example` thành `.env.local`, điền `MAT_KHAU`, `DATABASE_URL` (một cơ sở dữ liệu Neon) và `BLOB_READ_WRITE_TOKEN`, rồi `npm run dev`.
 
 Cấu trúc chính:
-- `src/auth.ts`: đăng nhập Google (Auth.js), làm mới token.
+- `src/lib/phien.ts`: so mật khẩu, tạo và kiểm tra cookie phiên có chữ ký.
+- `src/lib/chong-do.ts`: tạm khoá khi nhập sai nhiều lần.
 - `src/lib/quyen.ts`: kiểm tra đăng nhập ở máy chủ, dùng ở mọi trang và server action.
-- `src/lib/trang-tinh.ts`: tên trang tính, tên cột, tạo phần còn thiếu.
-- `src/lib/kho.ts`: kiểm tra folder ảnh và file Sheet, kiểm chứng ghi ảnh.
-- `src/app/ket-noi/`: màn hình chọn nơi lưu (Google Picker).
+- `src/lib/cau-truc.ts`: tên bảng, tên cột, lệnh tạo bảng.
+- `src/lib/csdl.ts`, `src/lib/csdl-may-chu.ts`: kết nối Neon, tự tạo bảng.
 - `public/hinh/`: hình vẽ tay lấy từ mockup.

@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { IconTim, Ke } from "@/components/BieuTuong";
 import { HinhVe } from "@/components/HinhVe";
 import { KhungTrang } from "@/components/KhungTrang";
-import { docKhoCuaChu, layQuyenChu } from "@/lib/quyen";
+import { damBaoBangMotLan } from "@/lib/csdl-may-chu";
+import { yeuCauDangNhap } from "@/lib/quyen";
 
 export const dynamic = "force-dynamic";
 
@@ -23,10 +23,9 @@ function OTim() {
 }
 
 export default async function ThuVienPage() {
-  const quyen = await layQuyenChu();
-  const kho = await docKhoCuaChu(quyen);
-  // Chưa chọn nơi lưu, hoặc file Sheet đã bị xoá, mất quyền: quay lại màn hình chọn.
-  if (!kho.sanSang) redirect("/ket-noi");
+  await yeuCauDangNhap();
+  // Lần đầu mở website: tự tạo các bảng dữ liệu còn thiếu.
+  await damBaoBangMotLan();
 
   const dau = (
     <>

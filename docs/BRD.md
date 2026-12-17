@@ -8,7 +8,7 @@ Website cá nhân để ghi lại mọi món cafe đã pha và đã uống, kèm
 
 | Mục | Nội dung |
 | --- | --- |
-| Mã tài liệu | BRD-CAFE-NHATKY-v0.4 |
+| Mã tài liệu | BRD-CAFE-NHATKY-v0.5 |
 | Dự án | Website Nhật ký Cafe (phục vụ sở thích cá nhân) |
 | Người viết, người duyệt | Chủ website |
 | Người dựng mockup | Claude |
@@ -20,6 +20,7 @@ Website cá nhân để ghi lại mọi món cafe đã pha và đã uống, kèm
 | v0.2 | 17/12/2026 | Claude cập nhật | Chốt Q-01, Q-02, Q-03; thêm Q-09; gắn mockup vào mục 14.1. |
 | v0.3 | 17/12/2026 | Claude cập nhật | Chốt Q-08, Q-09; thêm FR-13, BR-09, UAT-09, màn hình M0 và cấu trúc file Sheet ở mục 7.6. |
 | v0.4 | 17/12/2026 | Claude cập nhật theo yêu cầu chủ website | FR-09: bỏ kiểm tra email chủ website (`OWNER_EMAIL`) và màn hình từ chối. Vẫn bắt đăng nhập Google; dữ liệu chỉ mở được với tài khoản có quyền trên folder ảnh và file Sheet. |
+| v0.5 | 17/12/2026 | Claude cập nhật theo yêu cầu chủ website | Bỏ Google cho đơn giản. Đổi Q-02, Q-08, Q-09: đăng nhập bằng một mật khẩu; dữ liệu ở cơ sở dữ liệu Neon, ảnh ở Vercel Blob. Viết lại FR-09, FR-13, mục 1.5, 7.6, UAT-09, M0. |
 
 ## 1. Tổng quan
 
@@ -54,7 +55,7 @@ Chủ website pha và uống nhiều món cafe nhưng chưa có một nơi chung
 
 ### 1.5 Phụ thuộc
 
-Bản chạy thật đặt trên Vercel và cần nối với nơi lưu dữ liệu, là Google Drive của chủ website: một folder chứa ảnh và một file Google Sheet chứa thông tin nhập liệu. Cấu trúc file ở mục 7.6.
+Bản chạy thật đặt trên Vercel. Dữ liệu lưu ngay trên Vercel: cơ sở dữ liệu Neon (Postgres) chứa thông tin nhập liệu, kho Vercel Blob chứa ảnh. Cả hai tạo ở mục Storage của Vercel, gói miễn phí. Cấu trúc ở mục 7.6.
 
 ## 2. Vai trò người dùng
 
@@ -186,15 +187,15 @@ Hệ thống phải cho phép sửa mọi trường của món, xoá món vào t
 - AC1: Given món đã xoá 5 ngày trước, When bấm Khôi phục, Then món trở lại thư viện với đủ ảnh và thành phần.
 - AC2: Given bấm Xoá, When chọn Huỷ ở hộp xác nhận, Then món giữ nguyên.
 
-### FR-09: Phải đăng nhập Google mới truy cập được
+### FR-09: Chỉ người biết mật khẩu truy cập được
 
 **Must** · BO-01 · Màn hình M0
 
-Hệ thống phải bắt đăng nhập bằng tài khoản Google trước khi xem và sửa dữ liệu. Từ v0.4, tài khoản Google nào cũng đăng nhập được; dữ liệu chỉ mở được với tài khoản có quyền trên folder ảnh và file Sheet. *Là chủ website, tôi muốn vào nhanh mà nhật ký vẫn nằm an toàn trong Drive của mình.*
+Hệ thống phải bắt nhập đúng mật khẩu trước khi xem và sửa dữ liệu. *Là chủ website, tôi muốn vào nhanh bằng một mật khẩu mà nhật ký vẫn riêng tư.*
 
-- AC1: Given đã đăng nhập tài khoản có quyền trên folder ảnh và file Sheet, When mở website, Then vào thẳng thư viện.
-- AC2: Given chưa đăng nhập, When mở link một món, Then không thấy nội dung nào của món.
-- AC3: Given đăng nhập bằng tài khoản Google không có quyền trên folder ảnh và file Sheet, When mở website, Then chỉ thấy màn hình chọn nơi lưu, không thấy nội dung món nào.
+- AC1: Given đã đăng nhập trong 30 ngày qua trên thiết bị này, When mở website, Then vào thẳng thư viện.
+- AC2: Given chưa đăng nhập, When mở link một món, Then không thấy nội dung nào của món mà thấy màn hình nhập mật khẩu.
+- AC3: Given nhập sai mật khẩu 5 lần trong 15 phút, When nhập lần thứ 6, Then bị tạm khoá 15 phút với thông báo “Bạn đã nhập sai nhiều lần. Thử lại sau 15 phút.”
 
 ### FR-10: Pha lại từ món cũ
 
@@ -223,15 +224,15 @@ Hệ thống nên cho phép tải toàn bộ món và nguyên liệu dưới d�
 - AC1: Given có 30 món đang lưu, When bấm Xuất dữ liệu, Then tệp món có 30 dòng dữ liệu và chữ tiếng Việt hiển thị đúng dấu.
 - AC2: Given chưa có món nào, When mở Cài đặt, Then nút Xuất dữ liệu bị khoá, kèm chú thích “Chưa có dữ liệu để xuất”.
 
-### FR-13: Kết nối kho Google Drive
+### FR-13: Kho dữ liệu trên Vercel
 
 **Must** · BO-01 · Quy tắc BR-09 · Màn hình M0
 
-Hệ thống phải cho chủ website chọn folder ảnh và file Google Sheet một lần, rồi lưu mọi dữ liệu vào đó. *Là chủ website, tôi muốn dữ liệu nằm trong Drive của mình, để luôn mở xem và sao lưu được.*
+Hệ thống phải lưu mọi dữ liệu vào cơ sở dữ liệu và kho ảnh đã nối với website trên Vercel, tự tạo cấu trúc khi chạy lần đầu. *Là chủ website, tôi muốn cài đặt ít bước nhất mà dữ liệu vẫn được lưu chắc chắn.*
 
-- AC1: Given đã đăng nhập lần đầu, When chọn đủ folder ảnh và file Google Sheet, Then file Sheet có đủ 3 trang tính ở mục 7.6 và website mở thư viện.
-- AC2: Given lưu một món có 2 ảnh, When mở Drive, Then folder có thêm 2 tệp ảnh và trang tính Mon có thêm 1 dòng.
-- AC3: Given file Google Sheet đã bị xoá hoặc mất quyền, When mở website, Then hiện lại màn hình chọn nơi lưu, không báo lỗi trắng trang.
+- AC1: Given cơ sở dữ liệu vừa tạo còn trống, When mở website lần đầu, Then đủ 3 bảng ở mục 7.6 được tạo và website mở thư viện.
+- AC2: Given lưu một món có 2 ảnh, When xem kho Blob và bảng mon, Then kho có thêm 2 ảnh và bảng mon có thêm 1 dòng.
+- AC3: Given website chưa nối cơ sở dữ liệu hoặc kho ảnh, When mở website, Then hiện trang “Chưa cấu hình xong” kèm tên mục còn thiếu, không báo lỗi trắng trang.
 
 ## 6. Quy tắc nghiệp vụ
 
@@ -306,15 +307,15 @@ Một món chứa nhiều thành phần, mỗi thành phần trỏ tới một n
 
 ### 7.6 Tích hợp và dữ liệu cũ
 
-Website đọc và ghi hai chiều với Google Drive ngay khi chủ website thao tác. Website tự tạo 3 trang tính dưới đây; đổi tên trang tính hoặc tên cột sẽ làm website không đọc được.
+Website đọc và ghi cơ sở dữ liệu Neon ngay khi chủ website thao tác. Website tự tạo 3 bảng dưới đây; đổi tên bảng hoặc tên cột sẽ làm website không đọc được.
 
-| Trang tính | Mỗi dòng là | Các cột |
+| Bảng | Mỗi dòng là | Các cột |
 | --- | --- | --- |
-| Mon | Một món | id, ten, loai, ngay, nong\_lanh, diem, huong\_vi, cam\_nhan, anh\_ids, cach\_pha, nuoc\_g, nhiet\_do\_c, thoi\_gian\_giay, co\_xay, cac\_buoc, ten\_quan, gia, trang\_thai, xoa\_luc, tao\_luc, sua\_luc |
-| ThanhPhan | Một nguyên liệu trong một món | id, mon\_id, nguyen\_lieu\_id, so\_luong, don\_vi, thu\_tu |
-| NguyenLieu | Một nguyên liệu trong danh mục | id, ten, nhom, thuong\_hieu, vung\_trong, giong\_hat, muc\_rang, ngay\_rang, trang\_thai, tao\_luc, sua\_luc |
+| mon | Một món | id, ten, loai, ngay, nong\_lanh, diem, huong\_vi, cam\_nhan, anh\_ids, cach\_pha, nuoc\_g, nhiet\_do\_c, thoi\_gian\_giay, co\_xay, cac\_buoc, ten\_quan, gia, trang\_thai, xoa\_luc, tao\_luc, sua\_luc |
+| thanh\_phan | Một nguyên liệu trong một món | id, mon\_id, nguyen\_lieu\_id, so\_luong, don\_vi, thu\_tu |
+| nguyen\_lieu | Một nguyên liệu trong danh mục | id, ten, nhom, thuong\_hieu, vung\_trong, giong\_hat, muc\_rang, ngay\_rang, trang\_thai, tao\_luc, sua\_luc |
 
-Folder ảnh chỉ chứa tệp ảnh. Cột anh\_ids giữ mã các ảnh của món, ảnh đầu tiên là ảnh bìa.
+Kho Vercel Blob chỉ chứa ảnh, ở chế độ riêng tư. Cột anh\_ids giữ mã các ảnh của món, ảnh đầu tiên là ảnh bìa. Bản sao lưu lấy bằng Xuất dữ liệu (FR-12).
 
 Việc chuyển dữ liệu cũ phụ thuộc câu hỏi Q-04.
 
@@ -383,7 +384,7 @@ Chủ website là người nghiệm thu, chạy các kịch bản dưới đây 
 | UAT-06 | Ẩn một nguyên liệu đang dùng | Món cũ vẫn hiện nguyên liệu đó |
 | UAT-07 | Mở link một món khi chưa đăng nhập | Không thấy nội dung |
 | UAT-08 | Mở thống kê, xuất CSV | Số món ở hai nơi bằng nhau khi chọn toàn bộ thời gian |
-| UAT-09 | Đăng nhập Google, chọn folder và file Sheet, lưu một món có ảnh | Ảnh nằm trong folder, thông tin nằm trong file Sheet |
+| UAT-09 | Nhập mật khẩu, lưu một món có ảnh, đăng xuất rồi mở lại link món | Ảnh nằm trong kho Blob, thông tin nằm trong bảng mon; sau đăng xuất không thấy nội dung |
 
 Điều kiện đưa lên production: 10 yêu cầu Must đạt toàn bộ AC; UAT-01 đến UAT-07 và UAT-09 đều đạt.
 
@@ -394,14 +395,14 @@ Q-01, Q-02, Q-03, Q-08 và Q-09 đã chốt ngày 17/12/2026. Bốn câu còn l�
 | Mã | Câu hỏi | Bản nháp đang giả định | Quyết định |
 | --- | --- | --- | --- |
 | Q-01 | Nhật ký để riêng tư, hay cho người khác xem? | Riêng tư, chỉ chủ website | Bản đầu chỉ có một tài khoản chủ. Phân quyền cho người khác làm ở bản sau. |
-| Q-02 | Bản chạy thật đặt ở đâu: Artifact của Claude, hay GitHub và Vercel? Artifact có sẵn chỗ lưu dữ liệu và ảnh. Vercel cho địa chỉ web riêng nhưng phải nối thêm nơi lưu dữ liệu và ảnh. | Artifact | Vercel. Dữ liệu lưu ở Google Drive, chi tiết ở Q-09. |
+| Q-02 | Bản chạy thật đặt ở đâu: Artifact của Claude, hay GitHub và Vercel? Artifact có sẵn chỗ lưu dữ liệu và ảnh. Vercel cho địa chỉ web riêng nhưng phải nối thêm nơi lưu dữ liệu và ảnh. | Artifact | Vercel. Từ v0.5, dữ liệu và ảnh cũng lưu trên Vercel, chi tiết ở Q-09. |
 | Q-03 | Phong cách hình ảnh: tông màu, website hoặc quán bạn thích, ảnh hay minh hoạ? | Chưa giả định | Hiện đại, pha hình vẽ tay. Màu nâu vàng #886828, xám ấm #7C726E, trắng ngà #FFFFF4. |
 | Q-04 | Hiện bạn ghi lại món ở đâu? Có ảnh hoặc ghi chú cũ cần đưa vào không? | Rải rác, không chuyển dữ liệu cũ |  |
 | Q-05 | Chỉ cafe, hay cả trà, matcha, cacao? | Chỉ cafe |  |
 | Q-06 | Bạn hay ghi trên điện thoại hay máy tính? | Điện thoại |  |
 | Q-07 | Các con số đích ở 1.2 (30 món trong 30 ngày, tìm trong 30 giây) đã hợp với bạn chưa? | Giữ như bản nháp |  |
-| Q-08 | Chủ website đăng nhập bằng tài khoản Google hay mật khẩu riêng? | Tài khoản Google, vì dùng chung với Drive | Tài khoản Google. |
-| Q-09 | Danh sách món và nguyên liệu lưu ở đâu? Drive hợp để chứa ảnh, nhưng là kho tệp nên không tìm và lọc món như cơ sở dữ liệu. | Ảnh ở Drive, danh sách món ở một cơ sở dữ liệu nhỏ nối với Vercel | Cả hai ở Google Drive, tách riêng: ảnh vào một folder, thông tin nhập liệu vào một file Google Sheet. |
+| Q-08 | Chủ website đăng nhập bằng tài khoản Google hay mật khẩu riêng? | Tài khoản Google, vì dùng chung với Drive | Mật khẩu riêng (đổi ở v0.5; trước đó là tài khoản Google). |
+| Q-09 | Danh sách món và nguyên liệu lưu ở đâu? Drive hợp để chứa ảnh, nhưng là kho tệp nên không tìm và lọc món như cơ sở dữ liệu. | Ảnh ở Drive, danh sách món ở một cơ sở dữ liệu nhỏ nối với Vercel | Cả hai trên Vercel (đổi ở v0.5): thông tin nhập liệu ở cơ sở dữ liệu Neon, ảnh ở Vercel Blob. Trước đó là Google Drive và Google Sheet. |
 
 ## 14. Phụ lục
 
@@ -420,7 +421,7 @@ Bản vẽ: [Mockup Nhật ký Cafe](https://claude.ai/artifact/AEVG957DvZkPbric
 | M5 | Chi tiết nguyên liệu | Thông tin, các món đã dùng | Hạt cafe, nhóm khác |
 | M6 | Thống kê | 5 chỉ số ở mục 9, chọn khoảng thời gian | Có dữ liệu, chưa có dữ liệu |
 | M7 | Cài đặt | Thùng rác, xuất dữ liệu | Thùng rác có món, trống |
-| M0 | Đăng nhập và kết nối Drive | Nút đăng nhập Google, chọn folder ảnh, chọn file Sheet | Chưa đăng nhập, chọn nơi lưu, tài khoản không được phép |
+| M0 | Đăng nhập | Ô mật khẩu, nút Vào nhật ký (từ v0.5 thay cho nút Google và màn hình chọn nơi lưu) | Chưa đăng nhập, sai mật khẩu, tạm khoá |
 
 ### 14.2 Bảng truy vết
 
