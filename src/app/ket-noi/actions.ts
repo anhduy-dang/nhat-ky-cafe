@@ -9,7 +9,7 @@ import { damBaoTrangTinh } from "@/lib/trang-tinh";
 
 /**
  * Access token ngắn hạn cho Google Picker.
- * Chỉ trả về sau khi đã kiểm tra chủ website ở máy chủ. Refresh token không bao giờ rời máy chủ.
+ * Chỉ trả về sau khi đã kiểm tra đăng nhập ở máy chủ. Refresh token không bao giờ rời máy chủ.
  */
 export async function layTokenPicker(): Promise<string> {
   const quyen = await layQuyenChu();

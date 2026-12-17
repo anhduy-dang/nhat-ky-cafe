@@ -12,7 +12,6 @@
 | AUTH_SECRET | Chuỗi ngẫu nhiên từ 32 ký tự, mã hoá cookie | Có |
 | AUTH_GOOGLE_ID | OAuth Client ID | Không |
 | AUTH_GOOGLE_SECRET | OAuth Client Secret | Có |
-| OWNER_EMAIL | Email Google của chủ website | Không |
 | NEXT_PUBLIC_GOOGLE_API_KEY | API key cho Picker, đã giới hạn theo tên miền | Không |
 | NEXT_PUBLIC_GOOGLE_PROJECT_NUMBER | Project number, dùng cho `setAppId` | Không |
 | DRIVE_FOLDER_ID | `1-4BrOPBq-_hviLYEnG2VjYBFYxbdZXPN` | Không |
@@ -23,9 +22,9 @@ Tạo `.env.example` chỉ có tên biến. Thiếu biến nào thì website hi�
 ## Đăng nhập
 - Scope: `openid email profile https://www.googleapis.com/auth/drive.file`. Không xin scope rộng hơn. `drive.file` là scope không nhạy cảm, chỉ cho website mở những mục được chọn qua Picker hoặc do chính nó tạo.
 - Xin `access_type=offline` và `prompt=consent` để có refresh token. Tự làm mới access token khi hết hạn. Nếu refresh token bị từ chối thì đưa về màn hình đăng nhập.
-- Chỉ cho vào khi email đã được Google xác minh và trùng `OWNER_EMAIL` (không phân biệt hoa thường). Tài khoản khác thấy màn hình `M0-TuChoi`.
+- Tài khoản Google nào cũng đăng nhập được (quyết định ngày 17/12/2026, bỏ biến `OWNER_EMAIL` và màn hình `M0-TuChoi`). Dữ liệu vẫn được Google bảo vệ: chỉ tài khoản có quyền trên folder ảnh và file Sheet mới chọn và mở được hai mục đó.
 - Kiểm tra quyền ở phía máy chủ cho MỌI trang, route và server action. Không chỉ dựa vào middleware.
-- Không gửi refresh token xuống trình duyệt. Riêng màn hình Picker được nhận access token ngắn hạn, sau khi đã kiểm tra chủ website.
+- Không gửi refresh token xuống trình duyệt. Riêng màn hình Picker được nhận access token ngắn hạn, sau khi đã kiểm tra đăng nhập.
 - Nút đăng nhập theo đúng quy định nhận diện nút "Sign in with Google" của Google.
 
 ## Kết nối kho (màn hình M0-KetNoi)
@@ -55,7 +54,7 @@ Quy ước:
 - Thu nhỏ trong trình duyệt trước khi gửi: cạnh dài tối đa 1.600 px, JPEG, tối đa 2 MB, giữ đúng chiều xoay và bỏ dữ liệu vị trí. Vercel Functions mặc định chặn request trên 4,5 MB.
 - Nhận JPG, PNG, WebP, HEIC. Trình duyệt không đọc được HEIC thì chuyển đổi; không được thì báo "Ảnh này chưa tải lên được".
 - Gửi từng ảnh một để một ảnh lỗi không làm hỏng ảnh khác. Máy chủ kiểm tra lại loại tệp và dung lượng.
-- Không bật chia sẻ công khai cho ảnh. Trình duyệt xem ảnh qua một route của website, route này kiểm tra chủ website, kiểm tra ảnh thuộc một món trong Sheet, rồi mới lấy từ Drive. Dùng cache riêng tư.
+- Không bật chia sẻ công khai cho ảnh. Trình duyệt xem ảnh qua một route của website, route này kiểm tra đăng nhập, kiểm tra ảnh thuộc một món trong Sheet, rồi mới lấy từ Drive. Dùng cache riêng tư.
 - Món chưa có ảnh thì hiện hình vẽ: theo `cach_pha` với món tự pha, ly latte với món uống ngoài.
 
 ## Thùng rác

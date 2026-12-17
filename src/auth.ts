@@ -1,6 +1,5 @@
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
-import { ketQuaDangNhap } from "@/lib/chu-website";
 import { LoiLamMoiToken, PHAM_VI_DRIVE, PHAM_VI_GOOGLE, lamMoiToken, tokenDaHetHan } from "@/lib/google-token";
 
 declare module "next-auth" {
@@ -41,8 +40,9 @@ function cauHinh(): NextAuthConfig {
     ],
     callbacks: {
       signIn({ profile }) {
-        // Tài khoản khác chủ website: không tạo phiên, chuyển sang màn hình từ chối.
-        return ketQuaDangNhap(profile, process.env.OWNER_EMAIL);
+        // Tài khoản Google nào cũng đăng nhập được, chỉ cần có email.
+        // Folder ảnh và file Sheet vẫn chỉ mở được với tài khoản có quyền trên Drive.
+        return typeof profile?.email === "string" && profile.email.length > 0;
       },
       async jwt({ token, account }) {
         if (account) {

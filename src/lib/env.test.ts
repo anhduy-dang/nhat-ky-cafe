@@ -9,8 +9,8 @@ describe("bienConThieu", () => {
   it("coi biến để trống hoặc chỉ có khoảng trắng là thiếu", () => {
     const env = Object.fromEntries(BIEN_BAT_BUOC.map((k) => [k, "x"]));
     env.SHEET_ID = "   ";
-    env.OWNER_EMAIL = "";
-    expect(bienConThieu(env)).toEqual(["OWNER_EMAIL", "SHEET_ID"]);
+    env.AUTH_SECRET = "";
+    expect(bienConThieu(env)).toEqual(["AUTH_SECRET", "SHEET_ID"]);
   });
 
   it("không thiếu gì khi đủ biến", () => {

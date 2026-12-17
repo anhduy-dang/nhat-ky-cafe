@@ -59,7 +59,7 @@ export default async function DangNhapPage({ searchParams }: Props) {
               Đăng nhập bằng Google
             </button>
           </form>
-          <p className="dn-ghi-chu">Nhật ký riêng tư, chỉ tài khoản của chủ website vào được.</p>
+          <p className="dn-ghi-chu">Đăng nhập bằng tài khoản Google có quyền vào folder ảnh và file Sheet của nhật ký.</p>
         </div>
       </div>
     </main>
