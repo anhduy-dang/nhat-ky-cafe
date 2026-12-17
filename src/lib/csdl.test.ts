@@ -1,14 +1,8 @@
-import { PGlite } from "@electric-sql/pglite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { CAU_TRUC_BANG } from "./cau-truc";
 import { SO_LAN_SAI_TOI_DA, dangBiKhoa, ghiLanSai, khoaTuHeaders, xoaLanSai } from "./chong-do";
 import { cacBangDangCo, damBaoBang, type Csdl } from "./csdl";
-
-// Postgres thật chạy trong bộ nhớ (PGlite) để test đúng câu lệnh SQL.
-async function taoCsdl(): Promise<Csdl> {
-  const db = new PGlite();
-  return { query: async <T,>(sql: string, p: unknown[] = []) => (await db.query<T>(sql, p)).rows };
-}
+import { taoCsdlThu as taoCsdl } from "./thu-csdl";
 
 describe("damBaoBang", () => {
   let csdl: Csdl;

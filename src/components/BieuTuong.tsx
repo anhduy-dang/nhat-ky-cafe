@@ -37,3 +37,27 @@ export function Ke({ mau = "#7C726E" }: { mau?: string }) {
     </svg>
   );
 }
+
+export const IconLui = (p: Props) => (
+  <Svg {...p} size={p.size ?? 22} d="M14.500 5C12 7.500 10 9.500 7.800 12c2 2.500 4 4.500 6.700 7" />
+);
+export const IconDong = (p: Props) => <Svg {...p} size={p.size ?? 22} d="M6 6.200c4 3.800 8 7.700 12 11.600M18 6c-4 4-8 8-12 12.100" />;
+export const IconMayAnh = (p: Props) => (
+  <Svg
+    {...p}
+    size={p.size ?? 26}
+    d="M4 8.500c0-1 .6-1.600 1.600-1.600h2.600L9.800 5h4.500l1.600 1.900h2.600c1 0 1.600.6 1.600 1.600V17c0 1-.6 1.600-1.600 1.600H5.600C4.600 18.600 4 18 4 17ZM12 9.600c1.900 0 3 1.300 3 3s-1.300 2.900-3 2.900-3-1.200-3-2.900 1.200-3 3-3Z"
+  />
+);
+
+/** Một hạt cafe dùng để chấm điểm. phan: 1 đầy, 0.5 nửa, 0 trống. */
+export function HatDiem({ phan, size = 28 }: { phan: 0 | 0.5 | 1; size?: number }) {
+  const vien = "M3 12C3 5 10 2 16 4S25 13 20 19 3 20 3 12ZM5 16C9 10 14 15 21 8";
+  return (
+    <svg viewBox="0 0 26 24" aria-hidden="true" width={size} height={(size * 24) / 26} style={{ display: "block", flex: "none" }}>
+      <path d="M3 12C3 5 10 2 16 4S25 13 20 19 3 20 3 12Z" fill={phan === 1 ? "#886828" : "#DCCFAB"} />
+      {phan === 0.5 ? <path d="M3 12C3 5 8 2.500 12.500 3.500L12.500 20.800C7 21 3 18 3 12Z" fill="#886828" /> : null}
+      <path d={vien} fill="none" stroke="#33270F" strokeWidth={1.6} strokeLinecap="round" />
+    </svg>
+  );
+}
