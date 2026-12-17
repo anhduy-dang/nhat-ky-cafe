@@ -13,7 +13,7 @@
 | --- | --- | --- | --- |
 | MAT_KHAU | Mật khẩu vào nhật ký, nên dài từ 12 ký tự | Chủ website tự nhập | Có |
 | DATABASE_URL | Chuỗi kết nối Neon (chấp nhận cả `POSTGRES_URL`) | Vercel tự thêm khi tạo cơ sở dữ liệu Neon | Có |
-| BLOB_READ_WRITE_TOKEN | Khoá ghi kho ảnh | Vercel tự thêm khi tạo kho Blob | Có |
+| BLOB_STORE_ID (hoặc BLOB_READ_WRITE_TOKEN) | Mã kho ảnh. Kho kiểu mới dùng BLOB_STORE_ID và đăng nhập bằng OIDC của Vercel, không cần khoá; kho kiểu cũ dùng khoá BLOB_READ_WRITE_TOKEN | Vercel tự thêm khi nối kho Blob với project | Có, một trong hai |
 
 Tạo `.env.example` chỉ có tên biến. Thiếu biến nào thì website hiện trang "Chưa cấu hình xong" kèm tên biến còn thiếu và cách tạo, không báo lỗi trắng trang và build vẫn phải chạy được.
 

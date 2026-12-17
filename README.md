@@ -10,7 +10,7 @@ Website ghi lại món cafe đã pha, đã uống và nguyên liệu. Bắt đ�
 ## Cài đặt trên Vercel (khoảng 5 phút, miễn phí)
 1. Mở project trên Vercel → thẻ **Storage**.
 2. Bấm **Create Database** → chọn **Neon** (Serverless Postgres) → gói **Free** → đặt tên tuỳ ý → **Create**. Ở bước nối với project, chọn project `nhat-ky-cafe`, đánh dấu cả Production và Preview → **Connect**. Vercel tự thêm biến `DATABASE_URL`.
-3. Quay lại **Storage** → **Create** → chọn **Blob** → đặt tên tuỳ ý. Nếu được hỏi chế độ truy cập, chọn **Private**. Nối với project `nhat-ky-cafe` như trên. Vercel tự thêm biến `BLOB_READ_WRITE_TOKEN`.
+3. Quay lại **Storage** → **Create** → chọn **Blob** → đặt tên tuỳ ý. Nếu được hỏi chế độ truy cập, chọn **Private**. Nối với project `nhat-ky-cafe` như trên. Vercel tự thêm biến `BLOB_STORE_ID` (kho kiểu cũ thì là `BLOB_READ_WRITE_TOKEN`).
 4. **Settings → Environment Variables** → thêm biến:
    - Key: `MAT_KHAU`
    - Value: mật khẩu bạn muốn dùng, nên dài từ 12 ký tự, ví dụ một câu ngắn bạn dễ nhớ.
@@ -30,7 +30,7 @@ npm run lint && npm run typecheck && npm test && npm run build
 ```
 Test cơ sở dữ liệu chạy trên Postgres trong bộ nhớ (PGlite), không cần mạng.
 
-Chạy thử ở máy: chép `.env.example` thành `.env.local`, điền `MAT_KHAU`, `DATABASE_URL` (một cơ sở dữ liệu Neon) và `BLOB_READ_WRITE_TOKEN`, rồi `npm run dev`.
+Chạy thử ở máy: chép `.env.example` thành `.env.local`, điền `MAT_KHAU`, `DATABASE_URL` (một cơ sở dữ liệu Neon) và `BLOB_READ_WRITE_TOKEN` (kho ảnh), rồi `npm run dev`.
 
 Cấu trúc chính:
 - `src/lib/phien.ts`: so mật khẩu, tạo và kiểm tra cookie phiên có chữ ký.
