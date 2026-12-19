@@ -14,6 +14,7 @@ import { dsMonTomTat, layMon } from "@/lib/kho";
 import { chuoiBoLoc, coLoc, docBoLoc, locMon, type BoLoc } from "@/lib/loc-mon";
 import { laUuid } from "@/lib/mon";
 import { yeuCauDangNhap } from "@/lib/quyen";
+import { donThungRacNgam } from "@/lib/thung-rac-may-chu";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,8 @@ export default async function ThuVienPage({ searchParams }: Props) {
   await yeuCauDangNhap();
   // Lần đầu mở website: tự tạo các bảng dữ liệu còn thiếu.
   await damBaoBangMotLan();
+  // Mỗi lần mở website: dọn món đã ở thùng rác đủ 30 ngày (BR-07).
+  await donThungRacNgam();
   const sp = await searchParams;
   const csdl = layCsdl();
   const boLoc = docBoLoc(sp);

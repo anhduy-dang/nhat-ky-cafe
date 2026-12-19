@@ -5,7 +5,10 @@ Website ghi lại món cafe đã pha, đã uống và nguyên liệu. Bắt đ�
 ## Đã có
 - Đăng nhập bằng **một mật khẩu**. Nhập sai 5 lần thì tạm khoá 15 phút.
 - Dữ liệu lưu trên Vercel: cơ sở dữ liệu **Neon** (món, nguyên liệu) và kho ảnh **Vercel Blob**. Website tự tạo các bảng khi mở lần đầu.
-- Thư viện ở trạng thái chưa có món. Nguyên liệu, Thêm món, Thống kê hiện "Sắp có". Cài đặt có nút Đăng xuất.
+- Ghi món tự pha và uống ngoài, kèm nguyên liệu, định lượng, cách pha, điểm và tối đa 5 ảnh. Sửa, pha lại, xoá vào thùng rác, khôi phục.
+- Thư viện có tìm không dấu và bộ lọc. Danh mục nguyên liệu: thêm, sửa, ẩn, xoá khi chưa dùng.
+- Thống kê theo tháng, năm hoặc toàn bộ: tổng số món, tỷ lệ tự pha, số món theo tháng, 5 món điểm cao nhất, 5 nguyên liệu dùng nhiều nhất.
+- Cài đặt: thùng rác (món đã xoá giữ 30 ngày rồi tự mất hẳn), xuất dữ liệu ra tệp .zip gồm 3 tệp CSV, đăng xuất.
 
 ## Cài đặt trên Vercel (khoảng 5 phút, miễn phí)
 1. Mở project trên Vercel → thẻ **Storage**.

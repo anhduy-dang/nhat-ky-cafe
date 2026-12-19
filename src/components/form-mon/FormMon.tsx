@@ -67,6 +67,7 @@ export function FormMon({ cheDo, banDau, anhCu, nguyenLieu, tenQuan, homNay }: F
   const [daBamLuu, setDaBamLuu] = useState(false);
   const [dangLuu, batDauLuu] = useTransition();
   const daLuu = useRef(false);
+  const daGiuLui = useRef(false);
 
   const nlTheoId = useMemo(() => new Map(dsNl.map((n) => [n.id, n])), [dsNl]);
   const tuPha = m.loai === "tu_pha";
@@ -101,13 +102,34 @@ export function FormMon({ cheDo, banDau, anhCu, nguyenLieu, tenQuan, homNay }: F
         e.stopPropagation();
       }
     };
+    // Bấm nút Lùi của trình duyệt hoặc vuốt lùi trên điện thoại: đã có một mục lịch sử chặn sẵn (xem dưới),
+    // nên lùi chỉ về lại chính trang này. Hỏi trước, đồng ý thì lùi tiếp thật.
+    const khiLui = () => {
+      if (!daGiuLui.current || daLuu.current) return;
+      if (!coThayDoiRef.current || window.confirm(BO_MON)) {
+        daGiuLui.current = false;
+        history.back();
+      } else {
+        history.pushState(history.state, "", location.href);
+      }
+    };
     window.addEventListener("beforeunload", truocKhiDong);
     document.addEventListener("click", bamLienKet, true);
+    window.addEventListener("popstate", khiLui);
     return () => {
       window.removeEventListener("beforeunload", truocKhiDong);
       document.removeEventListener("click", bamLienKet, true);
+      window.removeEventListener("popstate", khiLui);
     };
   }, []);
+
+  // Lần đầu có thay đổi: thêm một mục lịch sử trùng địa chỉ, để nút Lùi không rời trang ngay.
+  useEffect(() => {
+    if (coThayDoi && !daGiuLui.current) {
+      daGiuLui.current = true;
+      history.pushState(history.state, "", location.href);
+    }
+  }, [coThayDoi]);
 
   function dat<K extends keyof MonNhap>(k: K, v: MonNhap[K]) {
     setM((cu) => ({ ...cu, [k]: v }));

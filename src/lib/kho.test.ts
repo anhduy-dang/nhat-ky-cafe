@@ -13,6 +13,12 @@ import {
   suaNguyenLieu,
   xoaMon,
   xoaNguyenLieu,
+  dsThungRac,
+  xoaVinhVien,
+  donThungRac,
+  dsMonThongKe,
+  dsDungNguyenLieu,
+  duLieuXuat,
   type NguyenLieuNhap,
 } from "./kho";
 import type { MonSach } from "./mon";
@@ -194,5 +200,77 @@ describe("kho món và nguyên liệu", () => {
     expect(await xoaNguyenLieu(csdl, sua)).toBe("dang_dung");
     // Nguyên liệu chưa dùng thì xoá được.
     expect(await xoaNguyenLieu(csdl, da)).toBe("da_xoa");
+  });
+
+  // Đặt lúc xoá giả: 00:30 giờ Việt Nam của ngày đã cho (17:30 UTC hôm trước).
+  async function datLucXoa(id: string, ngay: string, gio = "00:30") {
+    await csdl.query("UPDATE mon SET xoa_luc = ($2 || ' ' || $3 || '+07')::timestamptz WHERE id = $1", [id, ngay, gio]);
+  }
+
+  it("BR-07: xoá 01/12 thì còn trong thùng rác ngày 30/12, mất hẳn ngày 31/12", async () => {
+    const m = mon([hat, sua]);
+    await taoMon(csdl, m);
+    await xoaMon(csdl, m.id);
+    await datLucXoa(m.id, "2026-12-01", "23:50");
+    expect((await dsThungRac(csdl))[0]).toMatchObject({ id: m.id, ngay_xoa: "2026-12-01" });
+
+    expect(await donThungRac(csdl, "2026-12-30")).toEqual([]);
+    expect(await dsThungRac(csdl)).toHaveLength(1);
+
+    const anh = await donThungRac(csdl, "2026-12-31");
+    expect(anh.sort()).toEqual([...m.anh_ids].sort());
+    expect(await dsThungRac(csdl)).toHaveLength(0);
+    expect(await layMon(csdl, m.id)).toBeNull();
+    // Thành phần tự xoá theo món.
+    expect(await csdl.query("SELECT 1 FROM thanh_phan WHERE mon_id = $1", [m.id])).toHaveLength(0);
+  });
+
+  it("dọn thùng rác không đụng tới món đang lưu", async () => {
+    const m = mon([hat]);
+    await taoMon(csdl, m);
+    await csdl.query("UPDATE mon SET xoa_luc = now() - interval '90 days' WHERE id = $1", [m.id]);
+    expect(await donThungRac(csdl, "2027-12-31")).toEqual([]);
+    expect(await layMon(csdl, m.id)).not.toBeNull();
+  });
+
+  it("xoá vĩnh viễn chỉ áp dụng cho món trong thùng rác", async () => {
+    const m = mon([hat, sua]);
+    await taoMon(csdl, m);
+    expect(await xoaVinhVien(csdl, m.id)).toBeNull();
+    await xoaMon(csdl, m.id);
+    expect((await xoaVinhVien(csdl, m.id))?.sort()).toEqual([...m.anh_ids].sort());
+    expect(await layMon(csdl, m.id)).toBeNull();
+    expect(await csdl.query("SELECT 1 FROM thanh_phan")).toHaveLength(0);
+    // Nguyên liệu vẫn còn, và giờ xoá được vì không còn món nào dùng.
+    expect(await xoaNguyenLieu(csdl, hat)).toBe("da_xoa");
+  });
+
+  it("thống kê chỉ tính món đang lưu", async () => {
+    const a = mon([hat, sua]);
+    const b = mon([hat], { loai: "uong_ngoai", ten_quan: "Quán A", cach_pha: null });
+    const c = mon([da]);
+    for (const x of [a, b, c]) await taoMon(csdl, x);
+    await xoaMon(csdl, c.id);
+    const ds = await dsMonThongKe(csdl);
+    expect(ds.map((x) => x.id).sort()).toEqual([a.id, b.id].sort());
+    expect(ds[0].diem).toBe(4.5);
+    const dung = await dsDungNguyenLieu(csdl);
+    expect(dung.filter((d) => d.nguyen_lieu_id === hat)).toHaveLength(2);
+    expect(dung.some((d) => d.nguyen_lieu_id === da)).toBe(false);
+  });
+
+  it("FR-12 AC1: tệp xuất có đúng số món đang lưu, kèm thành phần dễ đọc", async () => {
+    const ds = Array.from({ length: 30 }, () => mon([hat, sua]));
+    for (const x of ds) await taoMon(csdl, x);
+    const rac = mon([da]);
+    await taoMon(csdl, rac);
+    await xoaMon(csdl, rac.id);
+    const du = await duLieuXuat(csdl);
+    expect(du.mon).toHaveLength(30);
+    expect(du.thanhPhan).toHaveLength(60);
+    expect(du.nguyenLieu).toHaveLength(3);
+    expect(du.mon[0].thanh_phan).toBe("Robusta Buôn Ma Thuột 20 g; Sữa đặc 21 g");
+    expect(du.mon[0].diem).toBe("4.5");
+    expect(String(du.mon[0].tao_luc)).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
   });
 });

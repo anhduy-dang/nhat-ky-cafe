@@ -129,6 +129,15 @@ export function congNgay(ngay: string, soNgay: number): string {
   return t.toISOString().slice(0, 10);
 }
 
+/** Số ngày từ a đến b (YYYY-MM-DD). b sau a thì dương. */
+export function cachNgay(a: string, b: string): number {
+  const t = (x: string) => {
+    const { y, m, d } = tachNgay(x);
+    return Date.UTC(Number(y), Number(m) - 1, Number(d));
+  };
+  return Math.round((t(b) - t(a)) / 86_400_000);
+}
+
 // ---------- Thời gian pha ----------
 
 /**

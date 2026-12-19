@@ -53,6 +53,14 @@ Quy ước:
 ## Thùng rác
 - Xoá món: đổi `trang_thai` và ghi `xoa_luc`. Mỗi lần mở website, dọn món đã ở thùng rác đủ 30 ngày.
 - Xoá vĩnh viễn: xoá dòng trong `mon` (thành phần tự xoá theo), xoá ảnh của món trong Blob.
+- Đủ 30 ngày tính theo ngày giờ Việt Nam: xoá ngày 01/12 thì ngày 31/12 mất hẳn. Việc dọn chạy khi mở Thư viện hoặc Cài đặt.
+
+## Xuất dữ liệu
+- Nút Xuất dữ liệu ở Cài đặt tải về `nhat-ky-cafe-YYYY-MM-DD.zip` gồm `mon.csv`, `thanh_phan.csv`, `nguyen_lieu.csv`.
+- Chỉ xuất món Đang lưu (không xuất món trong thùng rác), nên số dòng của `mon.csv` bằng tổng số món ở Thống kê khi chọn Tất cả.
+- Tên cột giữ đúng tên cột trong bảng. `mon.csv` có thêm cột `thanh_phan` dễ đọc, ví dụ "Robusta 20 g; Sữa đặc 25 g".
+- Mỗi tệp có BOM UTF-8 để Excel đọc đúng dấu. Ô bắt đầu bằng `=`, `+`, `-`, `@` được thêm dấu `'` ở đầu để không chạy thành công thức.
+- Ảnh không nằm trong tệp xuất; cột `anh_ids` giữ đường dẫn ảnh trong kho Blob.
 
 ## Giao diện
 - Màu: nâu vàng `#886828`, xám ấm `#7C726E`, trắng ngà `#FFFFF4`, chữ `#33270F`, nâu đậm `#5E4718`, nền nhạt `#F3EEDC`, viền nhạt `#DCCFAB`, lỗi `#A3341F`.
