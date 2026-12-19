@@ -1940,3 +1940,270 @@ select.o-nhap {
     display: block;
   }
 }
+
+/* ---------- Thống kê và Cài đặt (giai đoạn 3) ---------- */
+.tieu-de-phan {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.mo-ta-phan {
+  margin: 0;
+  color: var(--chu-phu);
+}
+.cd-phan {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Thống kê */
+.tk-dau {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 28px;
+  padding-bottom: 24px;
+}
+.tk-dau:has(.tk-ly) {
+  padding-bottom: 0;
+}
+.tk-dau-tren {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.tk-chon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tk-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--bo-goc);
+  border: 2px solid var(--trang-nga);
+  background: transparent;
+  color: var(--trang-nga);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tk-chip[aria-current="page"] {
+  background: var(--trang-nga);
+  color: var(--chu);
+}
+.tk-cau {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.tk-ly {
+  display: flex;
+  gap: 4px;
+  margin-bottom: -2px;
+}
+.tk-ly > div {
+  flex: 1 1 0;
+  max-width: 64px;
+}
+.tk-than {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+.tk-hai-cot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 36px 80px;
+}
+.tk-hai-cot > .cd-phan {
+  flex: 1 1 400px;
+}
+.tk-ds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tk-ds .dong-tp {
+  border-bottom: 2px solid var(--nen-nhat);
+}
+.bd-thang {
+  width: 100%;
+  height: auto;
+}
+.bd-chu {
+  font-family: var(--font-giao-dien), sans-serif;
+}
+.bd-cot:focus-visible {
+  outline: none;
+}
+.bd-cot:focus-visible rect {
+  stroke: var(--nau-dam);
+  stroke-width: 3;
+}
+.bd-cot:hover rect {
+  fill: rgba(220, 207, 171, 0.25);
+}
+
+/* Cài đặt */
+.cd-luoi {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.ds-rac {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dong-rac {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 0;
+  border-bottom: 2px solid var(--nen-nhat);
+}
+.dong-rac-hinh {
+  width: 44px;
+  flex: none;
+}
+.dong-rac-chu {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.dong-rac-ten {
+  display: block;
+  font-weight: 600;
+  color: var(--chu);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.dong-rac-ten:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dong-rac-phu {
+  display: block;
+  font-size: 14px;
+  color: var(--chu-phu);
+}
+.dong-rac-nut {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.dong-rac-nut form {
+  display: contents;
+}
+.nut-nho {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 15px;
+}
+.nut-chu-nau {
+  background: transparent;
+  color: var(--nau-dam);
+  padding: 8px 10px;
+}
+.nut-chu-nau:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cd-trong {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.cd-trong-hinh {
+  width: 100%;
+}
+.cd-trong-ly {
+  width: 120px;
+  margin: 0 auto;
+}
+.cd-trong-tieu-de {
+  margin: 12px 0 0;
+  font-weight: 600;
+}
+.cd-trong .mo-ta {
+  max-width: none;
+}
+.cd-xuat {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.cd-nut-xuat {
+  width: 100%;
+}
+.cd-ghi-chu {
+  font-size: 15px;
+  color: var(--chu-phu);
+}
+
+@media (min-width: 768px) {
+  .dau-don-gian {
+    padding-bottom: 44px;
+  }
+  .dau-don-gian .tieu-de {
+    font-size: 56px;
+  }
+  .tieu-de-phan {
+    font-size: 24px;
+  }
+  .tk-dau {
+    padding-top: 24px;
+  }
+  .tk-tieu-de {
+    font-size: 56px;
+  }
+  .tk-cau {
+    font-size: 40px;
+  }
+  .tk-ly {
+    gap: 16px;
+  }
+  .tk-ly > div {
+    max-width: 110px;
+  }
+  .tk-than {
+    gap: 56px;
+  }
+  .tk-hai-cot {
+    gap: 48px 80px;
+  }
+  .cd-luoi {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 56px 80px;
+    align-items: start;
+  }
+  .cd-thung-rac {
+    grid-row: span 2;
+  }
+  .cd-xuat {
+    align-items: flex-start;
+  }
+  .cd-nut-xuat {
+    width: auto;
+  }
+  .cd-trong-hinh {
+    max-width: 420px;
+  }
+}

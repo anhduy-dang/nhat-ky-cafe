@@ -1,7 +1,8 @@
 // Đọc và ghi món, nguyên liệu trong cơ sở dữ liệu. Luôn dùng câu lệnh có tham số ($1, $2).
 import type { Csdl, LenhSql } from "./csdl";
-import { chuanHoaTen } from "./dinh-dang";
+import { chuanHoaTen, so } from "./dinh-dang";
 import type { MonSach } from "./mon";
+import type { DungNguyenLieu, MonThongKe } from "./thong-ke";
 
 // Postgres trả kiểu numeric dạng chữ: đổi về số.
 const soHoacNull = (v: unknown): number | null => (v == null ? null : Number(v));
@@ -204,6 +205,107 @@ export async function demMonDangLuu(csdl: Csdl): Promise<{ so: number; ngayDau: 
   return { so: Number(r[0]?.so ?? 0), ngayDau: r[0]?.ngay_dau ?? null };
 }
 
+// ---------- Thống kê ----------
+
+/** Món đang lưu cho thống kê, mới nhất trước. */
+export async function dsMonThongKe(csdl: Csdl): Promise<MonThongKe[]> {
+  const rows = await csdl.query<Record<string, unknown>>(
+    `SELECT id::text AS id, ten, loai, ngay::text AS ngay, diem, cach_pha
+     FROM mon WHERE trang_thai = 'dang_luu' ORDER BY ngay DESC, tao_luc DESC`,
+  );
+  return rows.map((r) => ({
+    id: String(r.id),
+    ten: String(r.ten),
+    loai: r.loai as MonThongKe["loai"],
+    ngay: String(r.ngay),
+    diem: soHoacNull(r.diem),
+    cach_pha: (r.cach_pha as string) ?? null,
+  }));
+}
+
+/** Nguyên liệu có trong từng món đang lưu. */
+export async function dsDungNguyenLieu(csdl: Csdl): Promise<DungNguyenLieu[]> {
+  const rows = await csdl.query<Record<string, unknown>>(
+    `SELECT DISTINCT t.mon_id::text AS mon_id, n.id::text AS nguyen_lieu_id, n.ten, n.nhom
+     FROM thanh_phan t JOIN mon m ON m.id = t.mon_id JOIN nguyen_lieu n ON n.id = t.nguyen_lieu_id
+     WHERE m.trang_thai = 'dang_luu'`,
+  );
+  return rows.map((r) => ({
+    mon_id: String(r.mon_id),
+    nguyen_lieu_id: String(r.nguyen_lieu_id),
+    ten: String(r.ten),
+    nhom: String(r.nhom),
+  }));
+}
+
+// ---------- Thùng rác (BR-07) ----------
+
+/** Số ngày món nằm trong thùng rác trước khi bị xoá vĩnh viễn. */
+export const NGAY_GIU_THUNG_RAC = 30;
+
+// Ngày xoá tính theo giờ Việt Nam.
+const NGAY_XOA = "(xoa_luc AT TIME ZONE 'Asia/Ho_Chi_Minh')::date";
+
+export type MonThungRac = {
+  id: string;
+  ten: string;
+  loai: "tu_pha" | "uong_ngoai";
+  cach_pha: string | null;
+  ngay_xoa: string;
+};
+
+/** Món trong thùng rác, món vừa xoá đứng trước. */
+export async function dsThungRac(csdl: Csdl): Promise<MonThungRac[]> {
+  const rows = await csdl.query<Record<string, unknown>>(
+    `SELECT id::text AS id, ten, loai, cach_pha, ${NGAY_XOA}::text AS ngay_xoa
+     FROM mon WHERE trang_thai = 'thung_rac' ORDER BY xoa_luc DESC NULLS LAST, id`,
+  );
+  return rows.map((r) => ({
+    id: String(r.id),
+    ten: String(r.ten),
+    loai: r.loai as MonThungRac["loai"],
+    cach_pha: (r.cach_pha as string) ?? null,
+    ngay_xoa: String(r.ngay_xoa ?? ""),
+  }));
+}
+
+async function anhKhongConDung(csdl: Csdl, anh: string[]): Promise<string[]> {
+  if (anh.length === 0) return [];
+  const conDung = await csdl.query<{ a: string }>(
+    "SELECT DISTINCT a FROM mon, unnest(anh_ids) AS a WHERE a = ANY ($1::text[])",
+    [anh],
+  );
+  const giu = new Set(conDung.map((x) => x.a));
+  return anh.filter((a) => !giu.has(a));
+}
+
+/**
+ * Xoá vĩnh viễn một món trong thùng rác. Thành phần tự xoá theo (ON DELETE CASCADE).
+ * Trả về ảnh cần xoá khỏi kho ảnh, hoặc null nếu món không có trong thùng rác.
+ */
+export async function xoaVinhVien(csdl: Csdl, id: string): Promise<string[] | null> {
+  const r = await csdl.query<{ anh_ids: string[] | null }>(
+    "DELETE FROM mon WHERE id = $1 AND trang_thai = 'thung_rac' RETURNING anh_ids",
+    [id],
+  );
+  if (r.length === 0) return null;
+  return anhKhongConDung(csdl, r[0].anh_ids ?? []);
+}
+
+/**
+ * Dọn món đã ở thùng rác đủ 30 ngày (BR-07: xoá 01/12 thì mất hẳn 31/12).
+ * nay là ngày hôm nay theo giờ Việt Nam. Trả về ảnh cần xoá khỏi kho ảnh.
+ */
+export async function donThungRac(csdl: Csdl, nay: string): Promise<string[]> {
+  const r = await csdl.query<{ anh_ids: string[] | null }>(
+    `DELETE FROM mon WHERE trang_thai = 'thung_rac' AND xoa_luc IS NOT NULL
+       AND ${NGAY_XOA} + ${NGAY_GIU_THUNG_RAC} <= $1::date
+     RETURNING anh_ids`,
+    [nay],
+  );
+  return anhKhongConDung(csdl, r.flatMap((x) => x.anh_ids ?? []));
+}
+
 // ---------- Nguyên liệu ----------
 
 export type NguyenLieu = {
@@ -358,4 +460,63 @@ export async function dsMonDungNguyenLieu(csdl: Csdl, nlId: string): Promise<Mon
     so_luong: soHoacNull(r.so_luong),
     don_vi: (r.don_vi as string) ?? null,
   }));
+}
+
+// ---------- Xuất dữ liệu (FR-12) ----------
+
+export const COT_XUAT_MON = [
+  "id", "ten", "loai", "ngay", "nong_lanh", "diem", "huong_vi", "cam_nhan", "anh_ids", "cach_pha", "nuoc_g",
+  "nhiet_do_c", "thoi_gian_giay", "co_xay", "cac_buoc", "ten_quan", "gia", "trang_thai", "xoa_luc", "tao_luc",
+  "sua_luc", "thanh_phan",
+];
+export const COT_XUAT_THANH_PHAN = ["id", "mon_id", "nguyen_lieu_id", "so_luong", "don_vi", "thu_tu"];
+export const COT_XUAT_NGUYEN_LIEU = [
+  "id", "ten", "nhom", "thuong_hieu", "vung_trong", "giong_hat", "muc_rang", "ngay_rang", "trang_thai", "tao_luc", "sua_luc",
+];
+
+// Giờ ghi theo giờ Việt Nam, dạng 2026-12-17 08:30:00.
+const gioVN = (bieuThuc: string, ten: string) =>
+  `to_char(${bieuThuc} AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD HH24:MI:SS') AS ${ten}`;
+
+export type DuLieuXuat = {
+  mon: Record<string, unknown>[];
+  thanhPhan: Record<string, unknown>[];
+  nguyenLieu: Record<string, unknown>[];
+};
+
+/**
+ * Toàn bộ món đang lưu (món trong thùng rác không xuất), thành phần của các món đó và mọi nguyên liệu.
+ * Cột "thanh_phan" của món là bản dễ đọc, ví dụ "Robusta 22 g; Sữa đặc 25 g".
+ */
+export async function duLieuXuat(csdl: Csdl): Promise<DuLieuXuat> {
+  const mon = await csdl.query<Record<string, unknown>>(
+    `SELECT id::text AS id, ten, loai, ngay::text AS ngay, nong_lanh, diem::text AS diem, huong_vi,
+            cam_nhan, anh_ids, cach_pha, nuoc_g::text AS nuoc_g, nhiet_do_c::text AS nhiet_do_c,
+            thoi_gian_giay, co_xay, cac_buoc, ten_quan, gia::text AS gia, trang_thai,
+            ${gioVN("xoa_luc", "xoa_luc")}, ${gioVN("tao_luc", "tao_luc")}, ${gioVN("sua_luc", "sua_luc")}
+     FROM mon WHERE trang_thai = 'dang_luu'
+     ORDER BY ngay DESC, tao_luc DESC`,
+  );
+  const thanhPhan = await csdl.query<Record<string, unknown>>(
+    `SELECT t.id::text AS id, t.mon_id::text AS mon_id, t.nguyen_lieu_id::text AS nguyen_lieu_id,
+            t.so_luong::text AS so_luong, t.don_vi, t.thu_tu, n.ten AS ten_nguyen_lieu
+     FROM thanh_phan t JOIN mon m ON m.id = t.mon_id JOIN nguyen_lieu n ON n.id = t.nguyen_lieu_id
+     WHERE m.trang_thai = 'dang_luu'
+     ORDER BY m.ngay DESC, m.tao_luc DESC, t.thu_tu, t.id`,
+  );
+  const nguyenLieu = await csdl.query<Record<string, unknown>>(
+    `SELECT id::text AS id, ten, nhom, thuong_hieu, vung_trong, giong_hat, muc_rang, ngay_rang::text AS ngay_rang,
+            trang_thai, ${gioVN("tao_luc", "tao_luc")}, ${gioVN("sua_luc", "sua_luc")}
+     FROM nguyen_lieu ORDER BY nhom, ten`,
+  );
+
+  const docDuoc = new Map<string, string[]>();
+  for (const t of thanhPhan) {
+    const luong = t.so_luong == null ? "" : ` ${so(Number(t.so_luong))} ${t.don_vi ?? ""}`.trimEnd();
+    const ds = docDuoc.get(String(t.mon_id)) ?? [];
+    ds.push(`${t.ten_nguyen_lieu}${luong}`);
+    docDuoc.set(String(t.mon_id), ds);
+  }
+  for (const m of mon) m.thanh_phan = (docDuoc.get(String(m.id)) ?? []).join("; ");
+  return { mon, thanhPhan, nguyenLieu };
 }
